@@ -1,7 +1,11 @@
 package org.example.src.services;
 
 import org.example.src.data.model.Account;
+import org.example.src.data.model.Transaction;
+import org.example.src.data.model.TransactionStatus;
+import org.example.src.data.model.TransactionType;
 import org.example.src.data.repository.AccountRepository;
+import org.example.src.data.repository.TransactionRepository;
 import org.example.src.dto.request.BuyAirtimeRequest;
 import org.example.src.dto.request.DoTransferRequest;
 import org.example.src.dto.response.BuyAirtimeResponse;
@@ -16,10 +20,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
+import static org.example.src.utils.Mapper.map;
+
 @Service
 public class  AccountServiceImpl implements AccountService {
     @Autowired
     private AccountRepository accountRepository;
+    @Autowired
+    private TransactionRepository transactionRepository;
     @Autowired
     private PercentageFactory factory;
     @Override
@@ -35,8 +43,12 @@ public class  AccountServiceImpl implements AccountService {
         withdraw(senderaccount,totalAmount);
         deposit(receiveraccount,new BigDecimal(request.getAmount()));
         senderaccount.setTransactionCount(senderaccount.getTransactionCount() + 1);
+        Transaction transaction = map(request.getAmount(),senderaccount.getAccountNumber(),receiveraccount.getAccountNumber(), charges, percentageFee,totalAmount);
+        transaction.setStatus(TransactionStatus.COMPLETED);
         accountRepository.save(senderaccount);
         accountRepository.save(receiveraccount);
+        transaction.setType(TransactionType.TRANSFER);
+        transactionRepository.save(transaction);
         return null;
     }
 

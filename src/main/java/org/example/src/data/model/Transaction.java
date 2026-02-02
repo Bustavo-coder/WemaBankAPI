@@ -16,9 +16,13 @@ import java.time.Instant;
 public class Transaction {
     @Id
     private String id;
-    private String senderAccountId;
-    private String receiverAccountId;
+    private String senderAccountNumber;
+    private String receiverAccountNumber;
     private BigDecimal amount;
+    private BigDecimal transactionFee;
+    private BigDecimal percentageFee;
     private Instant dateCreated;
     private TransactionStatus status;
+    private BigDecimal totalAmount;
+    private TransactionType type;
 }
